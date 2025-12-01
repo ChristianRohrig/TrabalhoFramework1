@@ -23,7 +23,6 @@
                     </p>
 
                     <div class="mt-auto">
-                        @* FORMULÁRIO PARA INICIAR O CHECKOUT (US 5) *@
                         @if (item.Status == "Disponível" && User.IsInRole("Cliente"))
                         {
                             <form asp-controller="Alugueis" asp-action="AdicionarAluguelCarrinho" method="post" style="display: inline-block;">

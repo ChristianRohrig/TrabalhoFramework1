@@ -6,7 +6,7 @@
 }
 
 <h1>Registrar Aluguel</h1>
-<p class="text-secondary">Registro manual de locação por funcionário (US 6).</p>
+<p class="text-secondary">Registro manual de locação por funcionário.</p>
 <hr />
 
 <div class="row">
@@ -105,27 +105,19 @@
 
     <script>
         $(document).ready(function () {
-            // Dados de Equipamento (do ViewBag)
             var equipamentos = @Html.Raw(Json.Serialize(ViewBag.Equipamentos));
 
-            // Define a cultura local para exibição
             const ptBrLocale = 'pt-BR';
 
-            // Função que formata o valor para exibição (R$ 1.000,00)
             function formatarMoedaDisplay(valor) {
-                // Remove separadores de milhar e formata com a cultura local
                 return valor.toLocaleString(ptBrLocale, { style: 'currency', currency: 'BRL' });
             }
 
-            // FUNÇÃO CORREÇÃO: Formata o valor para submissão (X,XX) para o C# pt-BR
             function formatarParaSubmissao(valor) {
-                // 1. Converte para string com duas casas decimais (usa ponto)
                 var str = valor.toFixed(2);
-                // 2. Substitui o ponto por vírgula para o Model Binder pt-BR
                 return str.replace('.', ',');
             }
 
-            // Função que calcula a DataFim e o Valor Total
             function calcularLocacao() {
                 var equipamentoId = $('.equipamento-select').val();
                 var periodoMeses = parseInt($('#periodoMesesInput').val()) || 1;
@@ -133,56 +125,43 @@
 
                 if (!equipamentoId || !dataInicio) return;
 
-                // Encontrar o Valor Mensal do equipamento
                 var equipamentoData = equipamentos.find(e => e.idEquipamento == equipamentoId);
-                // Leitura do valor DEZIMAL (com ponto) do servidor
                 var valorMensal = equipamentoData ? parseFloat(equipamentoData.valorMensal) : 0;
 
-                // 1. Calcular Data de Fim Prevista
                 var startDate = new Date(dataInicio);
                 var endDate = new Date(startDate);
                 endDate.setMonth(startDate.getMonth() + periodoMeses);
                 var formattedEndDate = endDate.toISOString().split('T')[0];
 
-                // 2. Calcular Valor Total
                 var valorTotal = valorMensal * periodoMeses;
 
-                // 3. Atualizar campos (Display para o usuário)
                 $('#valorMensalDisplay').val(formatarMoedaDisplay(valorMensal));
                 $('#valorTotalDisplay').val(formatarMoedaDisplay(valorTotal));
                 $('#dataFimPrevistaDisplay').val(formattedEndDate);
 
-                // 🛑 CORREÇÃO CRUCIAL AQUI: Atualiza o campo OCULTO com a VÍRGULA
                 $('#ValorMensalInput').val(formatarParaSubmissao(valorMensal));
                 $('#ValorTotal').val(formatarParaSubmissao(valorTotal));
             }
 
-            // Eventos de mudança
             $('.equipamento-select').on('change', calcularLocacao);
             $('#periodoMesesInput').on('input', calcularLocacao);
             $('#DataInicio').on('change', calcularLocacao);
 
-            // Executa o cálculo inicial ao carregar (se houver dados)
             calcularLocacao();
 
-            // --- SOLUÇÃO DE SUBMISSÃO (Garantir que a vírgula é enviada limpa) ---
             $('#aluguelForm').on('submit', function (e) {
 
                 var totalInput = $('#ValorTotal');
 
-                // Remove qualquer separador de milhar (ponto) que possa ter sido adicionado inadvertidamente
-                // embora o formatarParaSubmissao não o adicione, é uma segurança extra.
                 var valorLimpoComVirgula = totalInput.val().replace(/\./g, '');
                 totalInput.val(valorLimpoComVirgula);
 
-                // Se o valor for 0, bloqueia
                 if (parseFloat(valorLimpoComVirgula.replace(',', '.')) <= 0) {
                     alert("O valor total do aluguel deve ser maior que zero.");
                     e.preventDefault();
                     return false;
                 }
 
-                // Permite a submissão continuar com o valor no formato X,XX
                 return true;
             });
         });
