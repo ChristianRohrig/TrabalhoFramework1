@@ -1,0 +1,69 @@
+﻿@model TrabalhoFramework1.Models.ViewModels.VendaViewModel
+
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<h1>Finalizar Compra</h1>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card border-primary mb-3">
+            <div class="card-header bg-primary text-white">
+                Detalhes do Pedido
+            </div>
+            <div class="card-body">
+                <p><strong>Cliente:</strong> @Model.NomeCliente</p>
+                <p><strong>Total a Pagar:</strong> <span class="text-success fs-4">@Model.ValorTotal.ToString("C2")</span></p>
+
+                <h5 class="mt-4">Itens:</h5>
+                <ul class="list-group">
+                    @foreach (var item in Model.Itens)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            @item.NomeProduto
+                            <span class="badge bg-secondary">@item.Quantidade x @item.PrecoUnitario.ToString("C2")</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                Escolha o Método de Pagamento
+            </div>
+            <div class="card-body">
+                <form asp-action="FinalizarCompra" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="form-group mb-3">
+                        <label for="FormaPagamento" class="form-label fw-bold">Forma de Pagamento (US 2):</label>
+                        <select asp-for="FormaPagamento" class="form-control" required>
+                            <option value="">-- Selecione a Forma de Pagamento --</option>
+                            <option value="CartaoCredito">Cartão de Crédito</option>
+                            <option value="Pix">PIX</option>
+                            <option value="Boleto">Boleto Bancário</option>
+                        </select>
+                        <span asp-validation-for="FormaPagamento" class="text-danger"></span>
+                    </div>
+
+                    <input type="hidden" asp-for="ClienteId" />
+                    <input type="hidden" asp-for="ValorTotal" />
+
+                    <div class="alert alert-info mt-4">
+                        Ao clicar em "Confirmar Compra", a transação será processada, o estoque será atualizado e o registro de venda será criado.
+                    </div>
+
+                    <a asp-action="Carrinho" class="btn btn-outline-secondary">Voltar ao Carrinho</a>
+                    <button type="submit" class="btn btn-success float-end">
+                        Confirmar Compra e Pagar @Model.ValorTotal.ToString("C2")
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

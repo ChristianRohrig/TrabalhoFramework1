@@ -1,0 +1,62 @@
+﻿@model IEnumerable<TrabalhoFramework1.Models.Produto>
+
+@{
+    ViewData["Title"] = "Loja de Produtos";
+}
+
+<h1>Produtos Disponíveis</h1>
+<hr />
+
+@if (User.IsInRole("Cliente"))
+{
+    <p>
+        <a asp-action="Carrinho" class="btn btn-info mb-3">
+            Ver meu Carrinho 🛒
+        </a>
+    </p>
+}
+
+
+<div class="row">
+    @foreach (var item in Model)
+    {
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+
+                    <h5 class="card-title">@item.Nome</h5>
+
+                    <p class="card-text"><strong>Categoria:</strong> @item.Categoria</p>
+                    <p class="card-text"><strong>Marca:</strong> @item.Marca</p>
+
+                    <p class="card-text"><strong>Preço:</strong> <span class="fw-bold text-success">@item.PrecoVenda.ToString("C2")</span></p>
+
+                    <p class="card-text">
+                        @if (item.QuantidadeEstoque > 0)
+                        {
+                            <span class="text-success fw-bold">Em Estoque</span>
+                        }
+                        else
+                        {
+                            <span class="text-danger fw-bold">Fora de Estoque</span>
+                        }
+                    </p>
+
+                    @if (item.QuantidadeEstoque > 0 && User.IsInRole("Cliente"))
+                    {
+                        <form asp-controller="Vendas" asp-action="AdicionarCarrinho" method="post" class="mt-3">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="produtoId" value="@item.IdProduto" />
+                            <input type="hidden" name="quantidade" value="1" />
+                            <button type="submit" class="btn btn-primary">Adicionar ao Carrinho</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <span class="text-muted">Indisponível para Compra</span>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

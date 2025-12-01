@@ -1,0 +1,175 @@
+﻿@model TrabalhoFramework1.Models.ViewModels.VendaViewModel
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Registro de Venda (Funcionário)";
+}
+
+<h1>Registrar Venda</h1>
+<p class="text-secondary">@ViewData["Title"]</p>
+<hr />
+
+<div class="row">
+    <div class="col-md-8">
+        <form asp-action="Registrar" method="post" id="vendaForm">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <h4>Informações da Transação</h4>
+            <div class="p-3 mb-4 border rounded">
+
+                <div class="form-group mb-3">
+                    <label asp-for="ClienteId" class="control-label">Cliente</label>
+                    <select asp-for="ClienteId" class="form-control" asp-items="@(new SelectList(ViewBag.Clientes, "Id", "Nome"))">
+                        <option value="">-- Selecione ou Busque um Cliente --</option>
+                    </select>
+                    <span asp-validation-for="ClienteId" class="text-danger"></span>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label asp-for="FormaPagamento" class="control-label">Forma de Pagamento</label>
+                    <select asp-for="FormaPagamento" class="form-control">
+                        <option value="">-- Selecione --</option>
+                        <option value="Cartao">Cartão de Crédito/Débito</option>
+                        <option value="Pix">Pix</option>
+                        <option value="Dinheiro">Dinheiro</option>
+                    </select>
+                    <span asp-validation-for="FormaPagamento" class="text-danger"></span>
+                </div>
+
+                <input type="hidden" asp-for="FuncionarioId" value="" />
+            </div>
+
+            <h4>Itens e Estoque</h4>
+            <table class="table table-bordered" id="itensTable">
+                <thead>
+                    <tr>
+                        <th style="width: 40%;">Produto</th>
+                        <th style="width: 15%;">Preço Unit.</th>
+                        <th style="width: 15%;">Quantidade</th>
+                        <th style="width: 15%;">Subtotal</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="itensBody">
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3" class="text-end"><strong>Total da Venda:</strong></td>
+                        <td colspan="2">
+                            <input asp-for="ValorTotal" class="form-control" readonly id="ValorTotal" value="0,00" data-val="false" />
+                            <span asp-validation-for="ValorTotal" class="text-danger"></span>
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+
+            <button type="button" id="adicionarItemBtn" class="btn btn-sm btn-info mb-4">Adicionar Produto</button>
+
+            <div class="form-group">
+                <input type="submit" value="Registrar Venda e Cobrar" class="btn btn-success btn-lg" />
+                <a asp-action="Index" asp-controller="Home" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        var produtos = @Html.Raw(Json.Serialize(ViewBag.Produtos));
+        var itemIndex = 0;
+
+        function formatarDisplay(valor) {
+            return valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function adicionarNovaLinha() {
+            var newRow = '<tr data-index="' + itemIndex + '">' +
+                '<td>' +
+                    '<select name="Itens[' + itemIndex + '].ProdutoId" class="form-control produto-select" data-index="' + itemIndex + '">' +
+                        '<option value="">-- Selecionar Produto --</option>' +
+                        produtos.map(p => '<option value="' + p.idProduto + '" data-preco="' + p.precoVenda + '" data-estoque="' + p.quantidadeEstoque + '">' + p.nome + ' (' + p.quantidadeEstoque + ' em estoque)</option>').join('') +
+                    '</select>' +
+                '</td>' +
+                '<td>' +
+                    '<input type="text" name="Itens[' + itemIndex + '].PrecoUnitario" class="form-control preco-unitario" readonly />' +
+                '</td>' +
+                '<td>' +
+                    '<input type="number" min="1" name="Itens[' + itemIndex + '].Quantidade" class="form-control quantidade-input" value="1" data-index="' + itemIndex + '" />' +
+                '</td>' +
+                '<td>' +
+                    '<input type="text" class="form-control subtotal" readonly value="0,00" />' +
+                '</td>' +
+                '<td>' +
+                    '<button type="button" class="btn btn-danger btn-sm remover-item">Remover</button>' +
+                '</td>' +
+                '</tr>';
+
+            $('#itensBody').append(newRow);
+            itemIndex++;
+        }
+
+        function calcularTotal() {
+            var total = 0;
+            $('#itensBody tr').each(function () {
+                var subtotalStr = $(this).find('.subtotal').val();
+                var subtotal = parseFloat(subtotalStr.replace(',', '.')) || 0;
+                total += subtotal;
+            });
+            $('#ValorTotal').val(formatarDisplay(total));
+        }
+
+        function recalcularLinha(row) {
+            var precoStr = row.find('.preco-unitario').val().replace(',', '.');
+            var preco = parseFloat(precoStr) || 0;
+            var quantidade = parseInt(row.find('.quantidade-input').val()) || 0;
+            var subtotal = preco * quantidade;
+
+            row.find('.subtotal').val(formatarDisplay(subtotal));
+            calcularTotal();
+        }
+
+        $('#vendaForm').on('submit', function (e) {
+
+            $('.preco-unitario, #ValorTotal').each(function() {
+                var itemValor = $(this).val();
+                if (itemValor) {
+                    var valorLimpoComVirgula = itemValor.replace(/\./g, '');
+
+                    $(this).val(valorLimpoComVirgula);
+                }
+            });
+
+            return true;
+        });
+
+        $(document).ready(function () {
+            adicionarNovaLinha();
+
+            $('#adicionarItemBtn').on('click', adicionarNovaLinha);
+
+            $('#itensBody').on('click', '.remover-item', function () {
+                $(this).closest('tr').remove();
+                calcularTotal();
+            });
+
+            $('#itensBody').on('change', '.produto-select', function () {
+                var selectedOption = $(this).find('option:selected');
+                var preco = selectedOption.data('preco') || 0;
+                var row = $(this).closest('tr');
+
+                row.find('.preco-unitario').val(formatarDisplay(preco));
+                recalcularLinha(row);
+            });
+
+            $('#itensBody').on('input', '.quantidade-input', function () {
+                recalcularLinha($(this).closest('tr'));
+            });
+
+            calcularTotal();
+        });
+    </script>
+}

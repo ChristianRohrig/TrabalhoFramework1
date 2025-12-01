@@ -1,0 +1,55 @@
+﻿@model TrabalhoFramework1.Models.ViewModels.EquipamentoAlugavelViewModel
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Detalhes do Equipamento";
+}
+
+<h1>Detalhes do Equipamento</h1>
+
+<div>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-4">
+            @Html.DisplayNameFor(model => model.NomeEquipamento)
+        </dt>
+        <dd class="col-sm-8">
+            @Html.DisplayFor(model => model.NomeEquipamento)
+        </dd>
+
+        <dt class="col-sm-4">
+            @Html.DisplayNameFor(model => model.Tipo)
+        </dt>
+        <dd class="col-sm-8">
+            @Html.DisplayFor(model => model.Tipo)
+        </dd>
+
+        <dt class="col-sm-4">
+            @Html.DisplayNameFor(model => model.Especificacoes)
+        </dt>
+        <dd class="col-sm-8">
+            @Html.DisplayFor(model => model.Especificacoes)
+        </dd>
+
+        <dt class="col-sm-4">
+            @Html.DisplayNameFor(model => model.ValorMensal)
+        </dt>
+        <dd class="col-sm-8">
+            @Model.ValorMensal.ToString("C2", new CultureInfo("pt-BR"))
+        </dd>
+
+        <dt class="col-sm-4">
+            @Html.DisplayNameFor(model => model.Status)
+        </dt>
+        <dd class="col-sm-8">
+            @Html.DisplayFor(model => model.Status)
+        </dd>
+    </dl>
+</div>
+<div>
+    @if (User.IsInRole("Funcionario"))
+    {
+        <a asp-action="Edit" asp-route-id="@Model.IdEquipamento" class="btn btn-warning">Editar (Admin)</a>
+    }
+    <a asp-controller="Alugueis" asp-action="Loja" class="btn btn-secondary">Voltar para a Loja</a>
+</div>

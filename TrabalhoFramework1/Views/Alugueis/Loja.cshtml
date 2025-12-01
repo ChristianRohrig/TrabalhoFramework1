@@ -1,0 +1,46 @@
+﻿@model IEnumerable<TrabalhoFramework1.Models.EquipamentoAlugavel>
+
+@{
+    ViewData["Title"] = "Equipamentos Disponíveis para Locação";
+}
+
+<h1>Equipamentos Disponíveis</h1>
+<p>Selecione um item e clique em "Alugar Agora" para iniciar o checkout e definir o período de locação (US 5).</p>
+<hr />
+
+<div class="row">
+    @foreach (var item in Model)
+    {
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title text-primary">@item.NomeEquipamento</h5>
+                    <h6 class="card-subtitle mb-2 text-muted">@item.Tipo</h6>
+
+                    <p class="card-text">
+                        <strong>Especificações:</strong> @item.Especificacoes <br />
+                        <strong>Valor Mensal:</strong> @item.ValorMensal.ToString("C2", new System.Globalization.CultureInfo("pt-BR"))
+                    </p>
+
+                    <div class="mt-auto">
+                        @* FORMULÁRIO PARA INICIAR O CHECKOUT (US 5) *@
+                        @if (item.Status == "Disponível" && User.IsInRole("Cliente"))
+                        {
+                            <form asp-controller="Alugueis" asp-action="AdicionarAluguelCarrinho" method="post" style="display: inline-block;">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="equipamentoId" value="@item.IdEquipamento" />
+                                <button type="submit" class="btn btn-success btn-sm">Alugar Agora</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="text-danger">Indisponível</span>
+                        }
+
+                        <a asp-controller="EquipamentosAlugaveis" asp-action="Details" asp-route-id="@item.IdEquipamento" class="btn btn-outline-info btn-sm">Detalhes</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

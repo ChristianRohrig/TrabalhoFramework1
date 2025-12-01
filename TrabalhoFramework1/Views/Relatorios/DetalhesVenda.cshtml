@@ -1,0 +1,61 @@
+﻿@model TrabalhoFramework1.Models.ViewModels.VendaDetalhesViewModel
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Detalhes da Venda";
+    var culture = new CultureInfo("pt-BR");
+}
+
+<h1 class="mb-4">Detalhes da Venda #@Model.IdVenda</h1>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header bg-secondary text-white">
+                Informações da Transação
+            </div>
+            <div class="card-body">
+                <p><strong>Cliente:</strong> @Model.NomeCliente</p>
+                <p><strong>Data da Venda:</strong> @Model.DataVenda.ToString("dd/MM/yyyy HH:mm")</p>
+                <p><strong>Forma de Pagamento:</strong> @Model.FormaPagamento</p>
+                <h4 class="mt-3"><strong>Valor Total: @Model.ValorTotal.ToString("C2", culture)</strong></h4>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2 class="mt-4">Itens Vendidos</h2>
+
+@if (Model.ItensVendidos != null && Model.ItensVendidos.Any())
+{
+    <table class="table table-bordered table-striped">
+        <thead class="table-primary">
+            <tr>
+                <th>Produto</th>
+                <th>Preço Unitário</th>
+                <th>Quantidade</th>
+                <th>Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.ItensVendidos)
+            {
+                <tr>
+                    <td>@item.NomeProduto</td>
+                    <td>@item.PrecoUnitario.ToString("C2", culture)</td>
+                    <td>@item.Quantidade</td>
+                    <td>@item.Subtotal.ToString("C2", culture)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <div class="alert alert-warning">Esta venda não possui itens registrados.</div>
+}
+
+<div class="mt-4">
+    <a asp-action="Vendas" class="btn btn-secondary">Voltar para o Relatório de Vendas</a>
+</div>

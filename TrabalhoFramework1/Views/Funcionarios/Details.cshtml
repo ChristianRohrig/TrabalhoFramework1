@@ -1,0 +1,38 @@
+﻿@model TrabalhoFramework1.Models.Funcionario
+
+@{
+    ViewData["Title"] = "Detalhes do Funcionário";
+}
+
+<h1>Detalhes do Funcionário</h1>
+
+<div>
+    <h4>Funcionário</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Nome)</dt>
+        <dd class="col-sm-8">@Html.DisplayFor(model => model.Nome)</dd>
+
+        <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Email)</dt>
+        <dd class="col-sm-8">@Html.DisplayFor(model => model.Email)</dd>
+
+        <dt class="col-sm-4">@Html.DisplayNameFor(model => model.PhoneNumber)</dt>
+        <dd class="col-sm-8">@Html.DisplayFor(model => model.PhoneNumber)</dd>
+
+        <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Endereco)</dt>
+        <dd class="col-sm-8">@Html.DisplayFor(model => model.Endereco)</dd>
+
+        <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Cargo)</dt>
+        <dd class="col-sm-8">@Html.DisplayFor(model => model.Cargo)</dd>
+
+        <dt class="col-sm-4">@Html.DisplayNameFor(model => model.EmailCorporativo)</dt>
+        <dd class="col-sm-8">@Html.DisplayFor(model => model.EmailCorporativo)</dd>
+
+        <dt class="col-sm-4">@Html.DisplayNameFor(model => model.DataAdmissao)</dt>
+        <dd class="col-sm-8">@Html.DisplayFor(model => model.DataAdmissao)</dd>
+    </dl>
+</div>
+<div>
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Editar</a> |
+    <a asp-action="Index" class="btn btn-secondary">Voltar para a Lista</a>
+</div>

@@ -1,0 +1,48 @@
+﻿@{
+    ViewData["Title"] = "Painel de Relatórios Gerenciais";
+}
+
+<h1>@ViewData["Title"]</h1>
+<hr />
+
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Vendas Realizadas</h5>
+                <p class="card-text">Visualizar todas as transações de venda e identificar produtos mais vendidos.</p>
+                <a asp-action="Vendas" class="btn btn-primary">Ver Relatório</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Aluguéis de Equipamentos</h5>
+                <p class="card-text">Acompanhar status, períodos e valores gerados por locação.</p>
+                <a asp-action="Alugueis" class="btn btn-primary">Ver Relatório</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Estoque de Hardware</h5>
+                <p class="card-text">Verificar a disponibilidade atual de todos os produtos para reposição.</p>
+                <a asp-action="Estoque" class="btn btn-primary">Ver Relatório</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Histórico de Pagamentos</h5>
+                <p class="card-text">Visualizar todos os pagamentos realizados, status e formas de pagamento.</p>
+                <a asp-action="Pagamentos" class="btn btn-primary">Ver Relatório</a>
+            </div>
+        </div>
+    </div>
+</div>

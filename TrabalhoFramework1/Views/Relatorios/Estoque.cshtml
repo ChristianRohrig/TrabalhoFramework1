@@ -1,0 +1,40 @@
+﻿@model IEnumerable<TrabalhoFramework1.Models.Produto>
+
+@{
+    ViewData["Title"] = "Relatório de Estoque";
+}
+
+<h1>Relatório de Estoque</h1>
+<hr />
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>@Html.DisplayNameFor(model => model.Nome)</th>
+            <th>@Html.DisplayNameFor(model => model.Categoria)</th>
+            <th>@Html.DisplayNameFor(model => model.Marca)</th>
+            <th>@Html.DisplayNameFor(model => model.PrecoVenda)</th>
+            <th>@Html.DisplayNameFor(model => model.QuantidadeEstoque)</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@Html.DisplayFor(modelItem => item.Nome)</td>
+                <td>@Html.DisplayFor(modelItem => item.Categoria)</td>
+                <td>@Html.DisplayFor(modelItem => item.Marca)</td>
+                <td>@Html.DisplayFor(modelItem => item.PrecoVenda)</td>
+                <td>
+                    <span class="@(item.QuantidadeEstoque < 5 ? "text-danger fw-bold" : "")">
+                        @Html.DisplayFor(modelItem => item.QuantidadeEstoque)
+                    </span>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<div>
+    <a asp-action="Index">Voltar para o Painel de Relatórios</a>
+</div>

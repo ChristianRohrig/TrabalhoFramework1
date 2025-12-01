@@ -1,0 +1,60 @@
+﻿@model IEnumerable<TrabalhoFramework1.Models.ViewModels.ItemVendaViewModel>
+
+@{
+    ViewData["Title"] = "Meu Carrinho";
+    decimal total = (decimal)ViewBag.TotalCarrinho;
+}
+
+<h1>Seu Carrinho de Compras</h1>
+<hr />
+
+@if (!Model.Any())
+{
+    <div class="alert alert-warning">Seu carrinho está vazio. <a asp-action="Loja">Ir para a Loja</a></div>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Produto</th>
+                <th>Preço Unitário</th>
+                <th>Quantidade</th>
+                <th>Subtotal</th>
+                <th>Ação</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.NomeProduto</td>
+                    <td>@item.PrecoUnitario.ToString("C2")</td>
+                    <td>@item.Quantidade</td>
+                    <td>@((item.PrecoUnitario * item.Quantidade).ToString("C2"))</td>
+                    <td>
+                        <form asp-controller="Vendas" asp-action="RemoverItem" method="post" style="display:inline;">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="produtoId" value="@item.ProdutoId" />
+                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Tem certeza que deseja remover este item?');">
+                                Remover
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr class="table-primary fw-bold">
+                <td colspan="3" class="text-end">Total Geral:</td>
+                <td>@total.ToString("C2")</td>
+                <td></td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div class="d-flex justify-content-between mt-4">
+        <a asp-action="Loja" class="btn btn-secondary">Continuar Comprando</a>
+        <a asp-action="Checkout" class="btn btn-success btn-lg">Finalizar Compra (Checkout)</a>
+    </div>
+}

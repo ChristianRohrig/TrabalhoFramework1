@@ -1,0 +1,100 @@
+﻿@model TrabalhoFramework1.Models.ViewModels.HistoricoClienteViewModel
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Meu Histórico de Pedidos e Aluguéis";
+    var culture = new CultureInfo("pt-BR");
+}
+
+<h1>@ViewData["Title"]</h1>
+<hr />
+
+@* ========================================================================= *@
+@* SEÇÃO DE VENDAS (COMPRAS)                          *@
+@* ========================================================================= *@
+
+<h2 class="mt-4">Histórico de Compras Realizadas</h2>
+
+@if (!Model.Vendas.Any())
+{
+    <div class="alert alert-info">
+        Você ainda não realizou nenhuma compra.
+    </div>
+}
+else
+{
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Data</th>
+                <th>Itens</th>
+                <th>Valor Total</th>
+                <th>Pagamento</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var venda in Model.Vendas)
+            {
+                <tr>
+                    <td>@venda.DataVenda.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>
+                        @foreach (var item in venda.Itens)
+                        {
+                            <div>@item.Quantidade x @item.Produto.Nome</div>
+                        }
+                    </td>
+                    <td>@venda.ValorTotal.ToString("C2", culture)</td>
+                    <td>@venda.FormaPagamento</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<hr />
+
+@* ========================================================================= *@
+@* SEÇÃO DE ALUGUÉIS (LOCAÇÕES)                       *@
+@* ========================================================================= *@
+
+<h2 class="mt-4">Histórico de Aluguéis de Equipamentos</h2>
+
+@if (!Model.Alugueis.Any())
+{
+    <div class="alert alert-info">
+        Você ainda não realizou nenhum aluguel de equipamento.
+    </div>
+}
+else
+{
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Equipamento</th>
+                <th>Período</th>
+                <th>Valor Total</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var aluguel in Model.Alugueis)
+            {
+                <tr>
+                    <td>@aluguel.Equipamento.NomeEquipamento</td>
+                    <td>@aluguel.DataInicio.ToString("dd/MM/yyyy") - @aluguel.DataFim.ToString("dd/MM/yyyy")</td>
+                    <td>@aluguel.ValorTotal.ToString("C2", culture)</td>
+                    <td>
+                        @{
+                            string badgeClass = aluguel.Status == "Ativo"
+                            ? "bg-success"
+                            : aluguel.Status == "Encerrado"
+                            ? "bg-secondary"
+                            : "bg-warning";
+                        }
+                        <span class="badge @badgeClass">@aluguel.Status</span>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
